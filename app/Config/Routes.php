@@ -4,6 +4,8 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index');
+$routes->get('/', 'Home::index');
+$routes->get('/home', 'Home::index');
 
 // Modul Akun 1
 $routes->get('/akun1', 'Akun1::index');

@@ -1,79 +1,112 @@
-<style>
+<style type="text/css">
     body {
         font-family: Helvetica, Arial, sans-serif;
         font-size: 9pt;
-        color: #000;
-        margin: 35px;
+        color: #1f2937;
     }
 
     .kop {
         text-align: center;
+        border-bottom: 2px solid #1e3a5f;
+        padding-bottom: 10px;
         margin-bottom: 15px;
     }
 
-    .kop h3 {
-        margin: 0;
-        font-size: 13pt;
-    }
-
-    .kop .instansi {
-        font-size: 10.5pt;
+    .judul {
+        font-size: 14pt;
         font-weight: bold;
-        margin-top: 2px;
+        color: #1e3a5f;
+        margin: 0;
     }
 
-    .kop .periode {
-        font-size: 9.5pt;
+    .instansi {
+        font-size: 11pt;
+        font-weight: bold;
+        color: #374151;
         margin-top: 3px;
     }
 
-    table {
-        border-collapse: collapse;
-        width: 90%;
-        margin: 15px auto;
+    .periode {
+        font-size: 9pt;
+        color: #4b5563;
+        margin-top: 3px;
     }
 
-    th,
-    td {
-        border: 1px solid #444;
-        padding: 5px 6px;
+    .satuan {
+        font-size: 8pt;
+        font-style: italic;
+        color: #6b7280;
+        margin-top: 2px;
+    }
+
+    table.laporan {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    table.laporan th {
+        background-color: #1e3a5f;
+        color: #ffffff;
+        font-weight: bold;
+        padding: 6px 8px;
         font-size: 9pt;
+    }
+
+    table.laporan td {
+        padding: 5px 8px;
+        font-size: 8.8pt;
+        border-bottom: 1px solid #e5e7eb;
         vertical-align: middle;
     }
 
-    td.text-right {
-        text-align: right;
+    tr.sub-head td {
+        background-color: #f1f5f9;
+        color: #1e3a5f;
+        font-weight: bold;
+        border-top: 1px solid #cbd5e1;
+        border-bottom: 1px solid #cbd5e1;
     }
 
-    td.text-center {
-        text-align: center;
+    tr.subtotal td {
+        font-weight: bold;
+        background-color: #f8fafc;
+        border-top: 1px solid #94a3b8;
+        border-bottom: 1px solid #94a3b8;
     }
 
-    td.text-left {
+    tr.summary-row td {
+        font-weight: bold;
+        background-color: #f8fafc;
+    }
+
+    tr.grandtotal td {
+        font-weight: bold;
+        font-size: 9.5pt;
+        color: #1e3a5f;
+        background-color: #e8eef5;
+        border-top: 1.5px solid #1e3a5f;
+        border-bottom: 2.5px solid #1e3a5f;
+        padding: 7px 8px;
+    }
+
+    .text-left {
         text-align: left;
     }
 
-    tr.total {
-        font-weight: bold;
-    }
-
-    .footer {
+    .text-right {
         text-align: right;
-        margin-top: 20px;
-        font-size: 8pt;
-        font-style: italic;
     }
 
-    .signature-container {
-        width: 90%;
-        margin: 50px auto 0 auto;
-        display: flex;
-        justify-content: flex-end;
+    .text-center {
+        text-align: center;
     }
 
-    .signature {
-        width: 220px;
-        text-align: right;
+    .indent {
+        padding-left: 18px !important;
+    }
+
+    .indent-sub {
+        padding-left: 30px !important;
     }
 </style>
 
@@ -81,17 +114,17 @@
 function fmt_kas_pdf($angka)
 {
     if ($angka < 0) {
-        return '(' . number_format(abs($angka), 0, ",", ".") . ')';
+        return '(' . number_format(abs($angka), 0, ',', '.') . ')';
     }
-    return number_format($angka, 0, ",", ".");
+    return number_format($angka, 0, ',', '.');
 }
 
-$totpenerimaan = 0;
+$totpenerimaan  = 0;
 $totpengeluaran = 0;
-$tinvestasi = 0;
-$modal = 0;
-$tprive = 0;
-$saldo_awal = $saldo_awal ?? 0;
+$tinvestasi     = 0;
+$modal          = 0;
+$tprive         = 0;
+$saldo_awal     = $saldo_awal ?? 0;
 
 foreach ($dttransaksi as $value) {
     if ($value->id_status == 1 && (float) $value->debit > 0) {
@@ -101,25 +134,34 @@ foreach ($dttransaksi as $value) {
 ?>
 
 <div class="kop">
-    <h3>Laporan Arus Kas</h3>
+    <div class="judul">Laporan Arus Kas</div>
     <div class="instansi">AKN IPB</div>
-    <div class="periode">Periode:
-        <?= ($tglawal && $tglakhir) ? date('d/m/Y', strtotime($tglawal)) . ' s.d ' . date('d/m/Y', strtotime($tglakhir)) : 'Semua Periode' ?>
+    <div class="periode">
+        Periode: <?= ($tglawal && $tglakhir) ? date('d F Y', strtotime($tglawal)) . ' s/d ' . date('d F Y', strtotime($tglakhir)) : 'Semua Periode' ?>
     </div>
+    <div class="satuan">(Disajikan dalam Rupiah &mdash; Metode Langsung)</div>
 </div>
 
-<table cellspacing="0" cellpadding="3">
+<table class="laporan" cellspacing="0" cellpadding="4">
+    <thead>
+        <tr>
+            <th class="text-left" style="width: 56%;">Keterangan Aktivitas</th>
+            <th class="text-right" style="width: 22%;">Rincian (Rp)</th>
+            <th class="text-right" style="width: 22%;">Jumlah (Rp)</th>
+        </tr>
+    </thead>
     <tbody>
-        <tr class="total">
-            <td colspan="3" class="text-center" width="110%"><b>ARUS KAS DARI AKTIVITAS OPERASI</b></td>
+        <!-- AKTIVITAS OPERASI -->
+        <tr class="sub-head">
+            <td colspan="3" class="text-left" style="width: 100%;">ARUS KAS DARI AKTIVITAS OPERASI</td>
         </tr>
         <tr>
-            <td width="50%" class="text-left" style="font-weight:bold;">Penerimaan Kas dari Pelanggan</td>
-            <td width="30%" class="text-right"><?= fmt_kas_pdf($totpenerimaan) ?></td>
-            <td width="30%"></td>
+            <td class="text-left indent" style="width: 56%; font-weight: bold;">Penerimaan Kas dari Pelanggan</td>
+            <td class="text-right" style="width: 22%;"><?= fmt_kas_pdf($totpenerimaan) ?></td>
+            <td style="width: 22%;"></td>
         </tr>
         <tr>
-            <td colspan="3" class="text-left"><b>Pengeluaran Kas</b></td>
+            <td colspan="3" class="text-left indent" style="width: 100%; font-weight: bold; color: #374151;">Pengeluaran Kas:</td>
         </tr>
         <?php foreach ($dttransaksi as $value): ?>
             <?php if ($value->id_status == 2 && (float) $value->kredit > 0): ?>
@@ -128,32 +170,34 @@ foreach ($dttransaksi as $value) {
                 $totpengeluaran += $pengeluaran;
                 ?>
                 <tr>
-                    <td width="50%" class="text-left" style="text-indent:10px;"><?= esc($value->ket_jurnal ?? $value->ketjurnal ?? '-') ?></td>
-                    <td width="30%" class="text-right"><?= fmt_kas_pdf(-$pengeluaran) ?></td>
-                    <td width="30%"></td>
+                    <td class="text-left indent-sub" style="width: 56%;"><?= esc($value->ket_jurnal ?? $value->ketjurnal ?? '-') ?></td>
+                    <td class="text-right" style="width: 22%;"><?= fmt_kas_pdf(-$pengeluaran) ?></td>
+                    <td style="width: 22%;"></td>
                 </tr>
             <?php endif; ?>
         <?php endforeach; ?>
-        <tr class="total">
-            <td width="50%" class="text-left" style="text-indent:15px;">Total Pengeluaran Kas</td>
-            <td width="30%"></td>
-            <td width="30%" class="text-right"><?= fmt_kas_pdf(-$totpengeluaran) ?></td>
+        <tr>
+            <td class="text-left indent" style="width: 56%; font-weight: bold;">Total Pengeluaran Kas</td>
+            <td style="width: 22%;"></td>
+            <td class="text-right" style="width: 22%; font-weight: bold;"><?= fmt_kas_pdf(-$totpengeluaran) ?></td>
         </tr>
-        <tr class="total" style="border-top:2px solid #000;">
-            <td colspan="2" class="text-left">Kas Bersih dari Aktivitas Operasi</td>
-            <td width="30%" class="text-right"><?= fmt_kas_pdf($totpenerimaan - $totpengeluaran) ?></td>
-        </tr>
-
-        <tr class="total">
-            <td colspan="3" class="text-center"><b>ARUS KAS DARI AKTIVITAS INVESTASI</b></td>
-        </tr>
-        <tr class="total">
-            <td colspan="2" class="text-left">Kas Bersih dari Aktivitas Investasi</td>
-            <td width="30%" class="text-right">-</td>
+        <tr class="subtotal">
+            <td colspan="2" class="text-left" style="width: 78%;">Kas Bersih Diperoleh dari (Digunakan untuk) Aktivitas Operasi</td>
+            <td class="text-right" style="width: 22%;"><?= fmt_kas_pdf($totpenerimaan - $totpengeluaran) ?></td>
         </tr>
 
-        <tr class="total">
-            <td colspan="3" class="text-center"><b>ARUS KAS DARI AKTIVITAS PENDANAAN</b></td>
+        <!-- AKTIVITAS INVESTASI -->
+        <tr class="sub-head">
+            <td colspan="3" class="text-left" style="width: 100%;">ARUS KAS DARI AKTIVITAS INVESTASI</td>
+        </tr>
+        <tr class="subtotal">
+            <td colspan="2" class="text-left" style="width: 78%;">Kas Bersih Diperoleh dari (Digunakan untuk) Aktivitas Investasi</td>
+            <td class="text-right" style="width: 22%;">-</td>
+        </tr>
+
+        <!-- AKTIVITAS PENDANAAN -->
+        <tr class="sub-head">
+            <td colspan="3" class="text-left" style="width: 100%;">ARUS KAS DARI AKTIVITAS PENDANAAN</td>
         </tr>
         <?php foreach ($dttransaksi as $value): ?>
             <?php if ($value->id_status == 3 && (float) $value->debit > 0 && (int) $value->debit == 30000000): ?>
@@ -162,9 +206,9 @@ foreach ($dttransaksi as $value) {
                 $modal += $setor;
                 ?>
                 <tr>
-                    <td width="50%" class="text-left" style="text-indent:10px;"><?= esc($value->ket_jurnal ?? $value->ketjurnal ?? 'Setoran Modal Tunai') ?></td>
-                    <td width="30%" class="text-right"><?= fmt_kas_pdf($setor) ?></td>
-                    <td width="30%"></td>
+                    <td class="text-left indent" style="width: 56%;"><?= esc($value->ket_jurnal ?? $value->ketjurnal ?? 'Setoran Modal Tunai') ?></td>
+                    <td class="text-right" style="width: 22%;"><?= fmt_kas_pdf($setor) ?></td>
+                    <td style="width: 22%;"></td>
                 </tr>
             <?php endif; ?>
         <?php endforeach; ?>
@@ -176,44 +220,50 @@ foreach ($dttransaksi as $value) {
                 $tprive += $prive;
                 ?>
                 <tr>
-                    <td width="50%" class="text-left" style="text-indent:10px;"><?= esc($value->ket_jurnal ?? $value->ketjurnal ?? 'Prive') ?></td>
-                    <td width="30%" class="text-right"><?= fmt_kas_pdf(-$prive) ?></td>
-                    <td width="30%"></td>
+                    <td class="text-left indent" style="width: 56%;"><?= esc($value->ket_jurnal ?? $value->ketjurnal ?? 'Pengambilan Pemilik (Prive)') ?></td>
+                    <td class="text-right" style="width: 22%;"><?= fmt_kas_pdf(-$prive) ?></td>
+                    <td style="width: 22%;"></td>
                 </tr>
             <?php endif; ?>
         <?php endforeach; ?>
 
         <?php $tpendanaan = $modal - $tprive; ?>
-        <tr class="total">
-            <td colspan="2" class="text-left">Kas Bersih dari Aktivitas Pendanaan</td>
-            <td width="30%" class="text-right"><?= fmt_kas_pdf($tpendanaan) ?></td>
+        <tr class="subtotal">
+            <td colspan="2" class="text-left" style="width: 78%;">Kas Bersih Diperoleh dari (Digunakan untuk) Aktivitas Pendanaan</td>
+            <td class="text-right" style="width: 22%;"><?= fmt_kas_pdf($tpendanaan) ?></td>
         </tr>
 
+        <!-- REKONSILIASI KAS & SETARA KAS -->
         <?php
         $kas_bersih_periode = ($totpenerimaan - $totpengeluaran) + $tinvestasi + $tpendanaan;
         $saldo_akhir = $saldo_awal + $kas_bersih_periode;
         ?>
-        <tr class="total" style="border-top:2px solid #000;">
-            <td colspan="2" class="text-left">Kenaikan / Penurunan Kas Bersih</td>
-            <td width="30%" class="text-right"><?= fmt_kas_pdf($kas_bersih_periode) ?></td>
+        <tr class="summary-row">
+            <td colspan="2" class="text-left" style="width: 78%;">Kenaikan / (Penurunan) Bersih Kas dan Setara Kas</td>
+            <td class="text-right" style="width: 22%;"><?= fmt_kas_pdf($kas_bersih_periode) ?></td>
         </tr>
-        <tr class="total">
-            <td colspan="2" class="text-left">Saldo Awal Kas</td>
-            <td width="30%" class="text-right"><?= fmt_kas_pdf($saldo_awal) ?></td>
+        <tr class="summary-row">
+            <td colspan="2" class="text-left" style="width: 78%;">Kas dan Setara Kas Awal Periode</td>
+            <td class="text-right" style="width: 22%;"><?= fmt_kas_pdf($saldo_awal) ?></td>
         </tr>
-        <tr class="total" style="border-top:1px solid #000;">
-            <td colspan="2" class="text-left"><b>Saldo Akhir Kas</b></td>
-            <td width="30%" class="text-right"><b><?= fmt_kas_pdf($saldo_akhir) ?></b></td>
+        <tr class="grandtotal">
+            <td colspan="2" class="text-left" style="width: 78%;">KAS DAN SETARA KAS AKHIR PERIODE</td>
+            <td class="text-right" style="width: 22%;"><?= fmt_kas_pdf($saldo_akhir) ?></td>
         </tr>
     </tbody>
 </table>
 
-<div class="signature-container">
-    <div class="signature">
-        Mengetahui,<br><br><br>
-        _________________________<br>
-        <i>Bagian Akuntansi</i>
-    </div>
-</div>
+<br><br>
 
-<p class="footer">Dicetak pada: <?= date('d/m/Y') ?></p>
+<table border="0" style="width: 100%; border: none;">
+    <tr>
+        <td style="border: none; width: 60%; font-size: 8pt; color: #6b7280; vertical-align: bottom;">
+            Dicetak pada: <?= date('d/m/Y') ?>
+        </td>
+        <td style="border: none; width: 40%; text-align: center; font-size: 9pt;">
+            Mengetahui,<br><br><br><br>
+            _________________________<br>
+            <i>Bagian Akuntansi</i>
+        </td>
+    </tr>
+</table>

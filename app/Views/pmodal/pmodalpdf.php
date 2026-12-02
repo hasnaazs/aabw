@@ -3,6 +3,88 @@
 
 <head>
     <style type="text/css">
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 9.5pt;
+            color: #1f2937;
+        }
+
+        .kop {
+            text-align: center;
+            border-bottom: 2px solid #1e3a5f;
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+
+        .judul {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #1e3a5f;
+            margin: 0;
+        }
+
+        .instansi {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #374151;
+            margin-top: 3px;
+        }
+
+        .periode {
+            font-size: 9pt;
+            color: #4b5563;
+            margin-top: 3px;
+        }
+
+        .satuan {
+            font-size: 8pt;
+            font-style: italic;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        table.laporan {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.laporan th {
+            background-color: #1e3a5f;
+            color: #ffffff;
+            font-weight: bold;
+            padding: 7px 8px;
+            font-size: 9pt;
+        }
+
+        table.laporan td {
+            padding: 7px 8px;
+            font-size: 9pt;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: middle;
+        }
+
+        tr.row-bold td {
+            font-weight: bold;
+            background-color: #f8fafc;
+        }
+
+        tr.subtotal td {
+            font-weight: bold;
+            background-color: #f1f5f9;
+            border-top: 1px solid #94a3b8;
+            border-bottom: 1px solid #94a3b8;
+        }
+
+        tr.grandtotal td {
+            font-weight: bold;
+            font-size: 10pt;
+            color: #1e3a5f;
+            background-color: #e8eef5;
+            border-top: 1.5px solid #1e3a5f;
+            border-bottom: 2.5px solid #1e3a5f;
+            padding: 8px;
+        }
+
         .text-left {
             text-align: left;
         }
@@ -15,82 +97,69 @@
             text-align: center;
         }
 
-        .kop {
-            text-align: center;
-            margin-bottom: 15px;
-        }
-
-        .kop h3 {
-            margin: 0;
-            font-size: 14pt;
-            font-weight: bold;
-        }
-
-        .kop .instansi {
-            font-size: 11pt;
-            font-weight: bold;
-            margin-top: 2px;
-        }
-
-        .kop .periode {
-            font-size: 10pt;
-            margin-top: 4px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th,
-        td {
-            border: 1px solid #000000;
-            padding: 5px;
-            font-size: 9pt;
-            vertical-align: middle;
-        }
-
-        .total {
-            background-color: #f8f9fa;
-            font-weight: bold;
+        .indent {
+            padding-left: 22px !important;
         }
     </style>
 </head>
 
 <body>
     <div class="kop">
-        <h3>Laporan Perubahan Modal</h3>
+        <div class="judul">Laporan Perubahan Ekuitas</div>
         <div class="instansi">AKN IPB</div>
         <div class="periode">
-            Periode: <?= (!empty($tglawal) && !empty($tglakhir)) ? date('d/m/Y', strtotime($tglawal)) . ' s/d ' . date('d/m/Y', strtotime($tglakhir)) : 'Semua Periode' ?>
+            Periode: <?= (!empty($tglawal) && !empty($tglakhir)) ? date('d F Y', strtotime($tglawal)) . ' s/d ' . date('d F Y', strtotime($tglakhir)) : 'Semua Periode' ?>
         </div>
+        <div class="satuan">(Disajikan dalam Rupiah)</div>
     </div>
 
-    <br>
+    <?php
+    $modal_awal  = (float) ($dttransaksi['modal_awal'] ?? 0);
+    $laba_rugi   = (float) ($dttransaksi['laba_rugi'] ?? 0);
+    $prive_abs   = abs((float) ($dttransaksi['prive'] ?? 0));
+    $penambahan  = (float) ($dttransaksi['penambahan_modal'] ?? 0);
+    $modal_akhir = (float) ($dttransaksi['modal_akhir'] ?? 0);
+    ?>
 
-    <table border="1" cellspacing="0" cellpadding="4">
+    <table class="laporan" cellspacing="0" cellpadding="6">
+        <thead>
+            <tr>
+                <th class="text-left" style="width: 56%;">Komponen Ekuitas</th>
+                <th class="text-right" style="width: 22%;">Rincian (Rp)</th>
+                <th class="text-right" style="width: 22%;">Jumlah (Rp)</th>
+            </tr>
+        </thead>
         <tbody>
-            <tr>
-                <td colspan="2" class="text-left" style="width: 75%; font-weight: bold;">Modal Awal</td>
-                <td class="text-right" style="width: 25%; font-weight: bold;"><?= number_format($dttransaksi['modal_awal'] ?? 0, 0, ',', '.') ?></td>
+            <tr class="row-bold">
+                <td colspan="2" class="text-left" style="width: 78%;">Saldo Awal Ekuitas (Modal Awal)</td>
+                <td class="text-right" style="width: 22%;"><?= number_format($modal_awal, 0, ',', '.') ?></td>
             </tr>
             <tr>
-                <td class="text-left" style="width: 50%;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Laba (Rugi) Bersih</td>
-                <td class="text-right" style="width: 25%;"><?= number_format($dttransaksi['laba_rugi'] ?? 0, 0, ',', '.') ?></td>
-                <td style="width: 25%;"></td>
+                <td colspan="3" class="text-left" style="width: 100%; font-weight: bold; color: #374151;">Perubahan Ekuitas:</td>
             </tr>
             <tr>
-                <td class="text-left" style="width: 50%;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Prive</td>
-                <td class="text-right" style="width: 25%;"><?= number_format($dttransaksi['prive'] ?? 0, 0, ',', '.') ?></td>
-                <td style="width: 25%;"></td>
+                <td class="text-left indent" style="width: 56%;">Laba (Rugi) Bersih Periode Berjalan</td>
+                <td class="text-right" style="width: 22%;">
+                    <?= $laba_rugi >= 0 ? number_format($laba_rugi, 0, ',', '.') : '(' . number_format(abs($laba_rugi), 0, ',', '.') . ')' ?>
+                </td>
+                <td style="width: 22%;"></td>
             </tr>
-            <tr class="total">
-                <td colspan="2" class="text-left" style="width: 75%;">Penambahan / (Pengurangan) Modal</td>
-                <td class="text-right" style="width: 25%;"><?= number_format($dttransaksi['penambahan_modal'] ?? 0, 0, ',', '.') ?></td>
+            <tr>
+                <td class="text-left indent" style="width: 56%;">Pengambilan Pemilik (Prive)</td>
+                <td class="text-right" style="width: 22%;">
+                    <?= $prive_abs > 0 ? '(' . number_format($prive_abs, 0, ',', '.') . ')' : '0' ?>
+                </td>
+                <td style="width: 22%;"></td>
             </tr>
-            <tr class="total" style="background-color: #d4edda;">
-                <td colspan="2" class="text-left" style="width: 75%;">Modal Akhir</td>
-                <td class="text-right" style="width: 25%;"><?= number_format($dttransaksi['modal_akhir'] ?? 0, 0, ',', '.') ?></td>
+            <tr class="subtotal">
+                <td colspan="2" class="text-left" style="width: 78%;">Kenaikan / (Penurunan) Ekuitas</td>
+                <td class="text-right" style="width: 22%;">
+                    <?= $penambahan >= 0 ? number_format($penambahan, 0, ',', '.') : '(' . number_format(abs($penambahan), 0, ',', '.') . ')' ?>
+                </td>
+            </tr>
+            <tr class="grandtotal">
+                <td colspan="2" class="text-left" style="width: 78%;">SALDO AKHIR EKUITAS (MODAL AKHIR)</td>
+                <td class="text-right" style="width: 22%;"><?= number_format($modal_akhir, 0, ',', '.') ?></td>
             </tr>
         </tbody>
     </table>
@@ -99,9 +168,10 @@
 
     <table border="0" style="width: 100%; border: none;">
         <tr>
-            <td style="border: none; width: 65%;"></td>
-            <td style="border: none; width: 35%; text-align: center; font-size: 9pt;">
-                Dicetak pada: <?= date('d/m/Y') ?><br><br>
+            <td style="border: none; width: 60%; font-size: 8pt; color: #6b7280; vertical-align: bottom;">
+                Dicetak pada: <?= date('d/m/Y') ?>
+            </td>
+            <td style="border: none; width: 40%; text-align: center; font-size: 9pt;">
                 Mengetahui,<br><br><br><br>
                 _________________________<br>
                 <i>Bagian Akuntansi</i>
